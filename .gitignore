@@ -1,0 +1,6 @@
+*.BIN
+*.bin
+*.AM
+*.am
+*.DAT
+__pycache__/
