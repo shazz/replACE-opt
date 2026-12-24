@@ -4,12 +4,17 @@ A lighter replACE 0.37, the replayer of **ACE Tracker** for the Atari Falcon030:
 and a drop-in for the original file. Use it in your demos and games.
 
 **ACE Tracker and replACE are by Thomas Bergström (New Beat).** This repository contains none of his code or data and no songs: only a small tool
-that makes the faster replayer from *your own* copy of `REPLACE.BIN`. You find ACE Tracker and replACE on
-[the ACE homepage](https://acesynth.atari.org). This project is not affiliated with New Beat.
+that makes the faster replayer from *your own* copy of `REPLACE.BIN`. You find both on
+[New Beat's productions page](https://newbeat.atari.org/main.php?page=productions). This project is not affiliated with New Beat.
 
 ## Use
 
-You need `REPLACE.BIN` from the replACE **0.37** package (60,598 bytes) and Python 3.9 or later.
+You need Python 3.9 or later and the original replACE **0.37**:
+
+1. Open [New Beat's productions page](https://newbeat.atari.org/main.php?page=productions), go to **"Replace v0.37"** and download `REPLV037.ZIP`
+   (the download button is a form: there is no direct link).
+2. Unpack it. You need `REPLACE.BIN` (60,598 bytes).
+3. Patch it:
 
 ```sh
 python3 replopt.py REPLACE.BIN        # writes REPLOPT.BIN (59,327 bytes) next to it
