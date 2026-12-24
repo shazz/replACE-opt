@@ -2,6 +2,7 @@
 """Make the faster replACE 0.37 from your own REPLACE.BIN.
 
     python3 replopt.py REPLACE.BIN                       writes REPLOPT.BIN next to it
+    python3 replopt.py REPLACE.BIN --host-port           the careful version: sound through the DMA buffer, as in 0.37
     python3 replopt.py REPLACE.BIN -o OUT.BIN --filter-fix
 
 A patch is a list of steps: [offset, length] copies bytes from your REPLACE.BIN, a hex string adds new ones. The checksum of the input
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 
 PATCHES = Path(__file__).resolve().parent / "patches"
-NORMAL, FILTER_FIX = "replopt-0.37.json", "replopt-0.37-filterfix.json"
+NORMAL, HOST_PORT, FILTER_FIX = "replopt-0.37.json", "replopt-0.37-host.json", "replopt-0.37-filterfix.json"
 
 
 class PatchError(Exception):
@@ -58,13 +59,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Make the faster replACE 0.37 from your own REPLACE.BIN.")
     p.add_argument("source", type=Path, help="REPLACE.BIN from the replACE 0.37 package")
     p.add_argument("-o", "--output", type=Path, help="default: REPLOPT.BIN next to the source")
-    p.add_argument("--filter-fix", action="store_true", help="also repair the filter bug (other sound in some songs with samples, see README)")
+    which = p.add_mutually_exclusive_group()
+    which.add_argument("--host-port", dest="patch", action="store_const", const=HOST_PORT, default=NORMAL,
+                       help="the careful version: uses no hardware that 0.37 does not use, and leaves the sound in the DMA buffer")
+    which.add_argument("--filter-fix", dest="patch", action="store_const", const=FILTER_FIX, help="also repair the filter bug (other sound in some songs with samples, see README)")
     a = p.parse_args(argv)
     out = a.output or a.source.with_name("REPLOPT.BIN")
     try:
         if out.resolve() == a.source.resolve():
             raise PatchError("the output would replace your original")
-        patch = json.loads((PATCHES / (FILTER_FIX if a.filter_fix else NORMAL)).read_text())
+        patch = json.loads((PATCHES / a.patch).read_text())
         result = make(a.source.read_bytes(), patch)
         out.write_bytes(result)
     except (OSError, PatchError, ValueError) as e:

@@ -59,10 +59,19 @@ class CommandLine(unittest.TestCase):
 
 class RealFiles(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("REPLACE_BIN"), "REPLACE_BIN is not set")
-    def test_both_patches(self) -> None:
+    def test_all_patches(self) -> None:
         source = Path(os.environ["REPLACE_BIN"]).read_bytes()
-        for name, size in ((replopt.NORMAL, 59327), (replopt.FILTER_FIX, 59323)):
+        for name, size in ((replopt.NORMAL, 34251), (replopt.HOST_PORT, 34251), (replopt.FILTER_FIX, 34241)):
             self.assertEqual(len(replopt.make(source, json.loads((replopt.PATCHES / name).read_text()))), size)
+
+    @unittest.skipUnless(os.environ.get("REPLACE_BIN"), "REPLACE_BIN is not set")
+    def test_options_choose_the_patch(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            for option, name in (([], replopt.NORMAL), (["--host-port"], replopt.HOST_PORT), (["--filter-fix"], replopt.FILTER_FIX)):
+                out = Path(d) / "OUT.BIN"
+                self.assertEqual(replopt.main([os.environ["REPLACE_BIN"], "-o", str(out), *option]), 0)
+                want = json.loads((replopt.PATCHES / name).read_text())["to_sha256"]
+                self.assertEqual(replopt.sha256(out.read_bytes()), want)
 
 
 if __name__ == "__main__":
